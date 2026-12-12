@@ -14,6 +14,7 @@ import kr.toxicity.hud.placeholder.Placeholder
 import kr.toxicity.hud.placeholder.PlaceholderBuilder
 import kr.toxicity.hud.placeholder.PlaceholderSource
 import kr.toxicity.hud.resource.GlobalResource
+import kr.toxicity.hud.util.handleFailure
 import kr.toxicity.hud.util.ifNull
 import java.io.File
 import java.text.DecimalFormat
@@ -322,6 +323,8 @@ object PlaceholderManagerImpl : PlaceholderManager, BetterHudManager {
                                     }
                                 }
                             }
+                        }.handleFailure {
+                            "Unable to build placeholder: $result"
                         }
                     }
 

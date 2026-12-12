@@ -68,6 +68,8 @@ object PlayerHeadManager : BetterHudManager {
                     skinProvider.provide(it)
                 } ?: skinProvider.provide(playerName)
                 if (value != null) return value
+            }.handleFailure {
+                "Unable to provide skin for $playerName from ${skinProvider.javaClass.simpleName}"
             }
         }
         return defaultProviders.provide(playerName)

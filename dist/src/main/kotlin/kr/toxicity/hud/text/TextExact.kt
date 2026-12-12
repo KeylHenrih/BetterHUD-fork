@@ -111,9 +111,7 @@ fun warnUnsupportedDecorationOnce(key: String) {
             if (decorationWarningLimiter.size >= MAX_DECORATION_WARNING_KEYS) decorationWarningLimiter.clear()
         }
         decorationWarningLimiter[key] = now
-        runCatching {
-            kr.toxicity.hud.util.warn("Unsupported text decoration (underline/strikethrough/obfuscated) detected in dynamic text '$key'; stripped for client shader animation.")
-        }
+        kr.toxicity.hud.util.warn("Unsupported text decoration (underline/strikethrough/obfuscated) detected in dynamic text '$key'; stripped for client shader animation.")
     }
 }
 

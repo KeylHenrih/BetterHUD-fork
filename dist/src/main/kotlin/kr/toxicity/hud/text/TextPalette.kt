@@ -2,6 +2,7 @@ package kr.toxicity.hud.text
 
 import kr.toxicity.hud.api.component.PixelComponent
 import kr.toxicity.hud.api.component.WidthComponent
+import kr.toxicity.hud.util.handleFailure
 import net.kyori.adventure.text.Component
 import net.kyori.adventure.text.TextComponent
 import net.kyori.adventure.text.format.NamedTextColor
@@ -131,6 +132,8 @@ object TextPalette {
                     val hex6 = hex8.substring(2)
                     TextColor.fromHexString("#$hex6")?.let { register(it) }
                 }
+            }.handleFailure {
+                "Unable to read text palette from ${file.name}"
             }
         }
     }
