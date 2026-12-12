@@ -230,6 +230,7 @@ abstract class HudPlayerImpl : HudPlayer {
         kr.toxicity.hud.image.enums.ImageType.removeTrackers(uuid())
         lastSentComponent = null
         lastSentColor = null
+        if (!isClientAnimationEnabled()) return
         popupGroup.values.forEach { group ->
             group.iterators.forEach { iter ->
                 iter.resetSpawnTime(newWorldTime)

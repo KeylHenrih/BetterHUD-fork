@@ -47,7 +47,7 @@ fun <T> List<T>.forEachAsync(multiplier: (Int) -> Int, block: (T) -> Unit) {
             val queue = ArrayList<() -> Unit>()
             var i = 0
             val add = size / available
-            while (i <= size) {
+            while (i < size) {
                 val get = subList(i, (i + add).coerceAtMost(size))
                 queue += {
                     get.forEach { t ->

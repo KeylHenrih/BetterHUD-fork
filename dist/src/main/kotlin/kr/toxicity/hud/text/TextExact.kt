@@ -98,12 +98,18 @@ fun resolveShadow(
     }
 }
 
+private const val MAX_DECORATION_WARNING_KEYS = 1024
+
 private val decorationWarningLimiter = java.util.concurrent.ConcurrentHashMap<String, Long>()
 
 fun warnUnsupportedDecorationOnce(key: String) {
     val now = System.currentTimeMillis()
     val last = decorationWarningLimiter[key] ?: 0L
     if (now - last > 10_000L) {
+        if (decorationWarningLimiter.size >= MAX_DECORATION_WARNING_KEYS) {
+            decorationWarningLimiter.values.removeIf { now - it > 10_000L }
+            if (decorationWarningLimiter.size >= MAX_DECORATION_WARNING_KEYS) decorationWarningLimiter.clear()
+        }
         decorationWarningLimiter[key] = now
         runCatching {
             kr.toxicity.hud.util.warn("Unsupported text decoration (underline/strikethrough/obfuscated) detected in dynamic text '$key'; stripped for client shader animation.")
