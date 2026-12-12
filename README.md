@@ -1,6 +1,21 @@
-# BetterHud: форк с клиентскими шейдерными анимациями
+<div align="center">
 
-Форк [toxicity188/BetterHud](https://github.com/toxicity188/BetterHud) (MIT, © 2024–2025 toxicity188), в котором анимации попапов и полос прогресса считаются на GPU клиента через Core Shaders. Репозиторий форка: [KeylHenrih/BetterHUD-fork](https://github.com/KeylHenrih/BetterHUD-fork). [English version](README_EN.md)
+![BetterHud](https://github.com/toxicity188/BetterHud/assets/114675706/ccbf4bd3-9133-44ee-b277-985eae4349ae)
+
+# BetterHud (Форк с клиентскими шейдерными анимациями)
+
+[🇷🇺 Русская версия](README.md) | [🇬🇧 English version](README_EN.md)
+
+[Репозиторий форка](https://github.com/KeylHenrih/BetterHUD-fork) | [Оригинальный репозиторий (Upstream)](https://github.com/toxicity188/BetterHud)
+
+[![Лицензия: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![Статус сборки](https://img.shields.io/github/actions/workflow/status/KeylHenrih/BetterHUD-fork/gradle.yml?branch=client-animations&style=for-the-badge&logo=github)](https://github.com/KeylHenrih/BetterHUD-fork/actions)
+
+</div>
+
+---
+
+Форк [toxicity188/BetterHud](https://github.com/toxicity188/BetterHud) (MIT, © 2024–2025 toxicity188), в котором анимации попапов и полос прогресса считаются на GPU клиента через Core Shaders.
 
 ## Что нужно знать
 
@@ -159,7 +174,7 @@ cd BetterHUD-fork
 # Сборка готового плагина для Bukkit / Paper / Purpur
 ./gradlew :bootstrap:bukkit:shadowJar --no-daemon
 
-# Собранный файл: build/libs/BetterHud-bukkit-2.2.0-fork.6.jar
+# Собранный файл: build/libs/BetterHud-bukkit-2.2.0-fork.7.jar
 ```
 
 ---
