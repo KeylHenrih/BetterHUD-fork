@@ -1,56 +1,21 @@
-<div align="center">  
+# BetterHud: форк с клиентскими шейдерными анимациями
 
-![-0001-export](https://github.com/toxicity188/BetterHud/assets/114675706/ccbf4bd3-9133-44ee-b277-985eae4349ae)
+Форк [toxicity188/BetterHud](https://github.com/toxicity188/BetterHud) (MIT, © 2024–2025 toxicity188), в котором анимации попапов и полос прогресса считаются на GPU клиента через Core Shaders. Репозиторий форка: [KeylHenrih/BetterHUD-fork](https://github.com/KeylHenrih/BetterHUD-fork). [English version](README_EN.md)
 
-# BetterHud (Форк с клиентскими шейдерными анимациями)
+## Что нужно знать
 
-[🇷🇺 Русская версия](README.md) | [🇬🇧 English version](README_EN.md)
+- Форк полностью заменяет оригинальный плагин. Не запускайте оба JAR-файла одновременно.
+- При `animation-mode: server` и для игроков Bedrock Edition поведение совпадает с оригинальным BetterHud.
+- В реальном клиенте проверено только на Minecraft 26.1.2 (подробности в разделе «Статус тестирования»).
 
-[Репозиторий форка](https://github.com/KeylHenrih/BetterHUD-fork) | [Оригинальный репозиторий (Upstream)](https://github.com/toxicity188/BetterHud)
+## Что добавлено
 
-[![Лицензия: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Статус сборки](https://img.shields.io/github/actions/workflow/status/KeylHenrih/BetterHUD-fork/gradle.yml?branch=client-animations&style=for-the-badge&logo=github)](https://github.com/KeylHenrih/BetterHUD-fork/actions)
-
-</div>
-
----
-
-## Уведомление о форке и совместимость с оригиналом
-
-> [!IMPORTANT]
-> Данный репозиторий представляет собой специализированный форк проекта [toxicity188/BetterHud](https://github.com/toxicity188/BetterHud) (лицензия MIT, Copyright © 2024–2025 toxicity188).
->
-> - **Заменяющий плагин:** Форк полностью заменяет оригинальный плагин BetterHud на сервере. **Не запускайте оба JAR-файла одновременно.**
-> - **100% совместимость с серверным режимом:** При `animation-mode: server` или при обслуживании игроков Bedrock Edition поведение плагина полностью идентично оригинальному BetterHud.
-> - **Внесённые изменения:** В форке реализован рендеринг анимаций на GPU клиента через Core Shaders, режим exact для передачи 24-битного RGB цвета текста без потерь, схема dual для сохранения цветной тени текста, независимые диспетчерские ID и команды переключения режимов.
-
----
-
-## Возможности, добавленные в форке
-
-1. **Плавные анимации на клиенте (144+ FPS):**
-   - Расчёт перемещения, прозрачности и заполнения полос прогресса вынесен в вершинные Core Shaders (`text.vsh`, `text.fsh`).
-   - Анимация интерполируется на каждом кадре дисплея по внутриигровому `GameTime`, обходя ограничение 20 тиков в секунду.
-2. **Точный 24-битный цвет текста попапов (`text-client-mode: exact`):**
-   - Честный полный спектр RGB (16 777 216 цветов) без дискретных палитр и без искажения оттенков.
-   - Полная поддержка hex-цветов MiniMessage, градиентов и плейсхолдеров.
-3. **Цветная тень текста в клиентском режиме (`text-shadow-mode: dual`):**
-   - Схема с двумя копиями текста (слой тени + слой текста) передаёт и цвет текста, и цвет тени.
-   - Не зависит от Z-буфера и теста глубины OpenGL; правильный порядок наложения гарантируется последовательностью вершин в 2D-буфере.
-4. **Разделение диспетчерских ID:**
-   - Независимый пул диспетчерских ID для клиентских и серверных лейаутов (ёмкость 1024, занято меньше 6%).
-   - Отдельные файлы шрифтов для клиентских вариантов (`_client.json`), позволяющие переключать режим индивидуально для каждого игрока.
-5. **Переключение режима на лету:**
-   - Команда `/hud animation-mode <player|self> <client|server|auto>` позволяет переключать режим анимаций попапов без перезагрузки сервера.
-   - *Архитектурное ограничение:* индивидуальный режим игрока и детекция Bedrock действуют **только на попапы**; постоянные элементы HUD (`ImageType.LISTENER` и `LOOP`-анимации) собираются в единый глобальный лейаут по настройке `animation-mode` в `shader.yml`.
-   - Игроки Bedrock Edition (через GeyserMC / Floodgate) автоматически получают серверный рендеринг для попапов.
-6. **Инструменты диагностики:**
-   - Команды отладки доступны администраторам с правом `betterhud.admin` при включённом параметре `debug: true` в файле `plugins/BetterHud/config.yml` (после включения выполните `/hud reload`).
-   - `/hud debug-anim [player|all]`: Дерево активных элементов интерфейса с отображением текущего режима (`[CLIENT]` или `[SERVER]`), делителей M и значений lookahead альфы.
-   - `/hud debug-popup <popup> [hold|stop]`: Заморозка попапа на экране для визуальной проверки и выравнивания (`hold` — удерживать, `stop` — скрыть).
-   - `/hud debug-color <#hex>`: Тестирование Adventure/RGB цвета.
-   - `/hud debug-italic`: Отображение тестового попапа курсива (требует `debug: true`).
-   - Для аппаратного зонда матриц (`debug_probe_popup`) требуется также установить `animation-debug-probe: true` в `config.yml`.
+- **Анимации на GPU (144+ FPS).** Перемещение, прозрачность и заполнение полос считаются в вершинных шейдерах (`text.vsh`, `text.fsh`) по `GameTime` на каждом кадре, а не 20 раз в секунду.
+- **Точный цвет текста.** `text-client-mode: exact` передаёт полный 24-битный RGB, включая hex-цвета MiniMessage, градиенты и плейсхолдеры, без палитр.
+- **Цветная тень.** `text-shadow-mode: dual` выводит две копии текста (тень и сам текст) и сохраняет оба цвета независимо от Z-буфера.
+- **Раздельные диспетчерские ID.** Клиентские и серверные лейауты используют отдельные пулы ID (1024, занято меньше 6%) и отдельные шрифты `_client.json`, поэтому режим можно выбрать для каждого игрока.
+- **Переключение на лету.** `/hud animation-mode <player|self> <client|server|auto>` меняет режим попапов без перезагрузки. Режим игрока и определение Bedrock (GeyserMC / Floodgate) действуют только на попапы. Постоянные элементы HUD (`ImageType.LISTENER`, `LOOP`) собираются в один лейаут по `animation-mode` из `shader.yml`.
+- **Отладка.** При `debug: true` в `plugins/BetterHud/config.yml` (затем `/hud reload`) администраторам с правом `betterhud.admin` доступны `/hud debug-anim`, `/hud debug-popup`, `/hud debug-color`, `/hud debug-italic`. Описание команд ниже. Для зонда матриц `debug_probe_popup` нужен ещё `animation-debug-probe: true`.
 
 ---
 
@@ -194,7 +159,7 @@ cd BetterHUD-fork
 # Сборка готового плагина для Bukkit / Paper / Purpur
 ./gradlew :bootstrap:bukkit:shadowJar --no-daemon
 
-# Собранный файл: build/libs/BetterHud-bukkit-2.2.0-fork.5.jar
+# Собранный файл: build/libs/BetterHud-bukkit-2.2.0-fork.6.jar
 ```
 
 ---
