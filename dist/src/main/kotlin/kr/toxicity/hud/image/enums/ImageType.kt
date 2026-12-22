@@ -60,7 +60,8 @@ enum class ImageType {
                         .toNamed(fileName.replace(File.separatorChar, '_')),
                 ),
                 this,
-                yamlObject["setting"]?.asObject() ?: emptySetting
+                yamlObject["setting"]?.asObject() ?: emptySetting,
+                cornerRadius = yamlObject.cornerRadius()
             )
         }
 
@@ -160,7 +161,8 @@ enum class ImageType {
                 imageList,
                 this,
                 settingObj,
-                listenerAnim
+                listenerAnim,
+                cornerRadius = yamlObject.cornerRadius()
             )
         }
     },
@@ -211,7 +213,8 @@ enum class ImageType {
                     }
                 },
                 this,
-                yamlObject["setting"]?.asObject() ?: emptySetting
+                yamlObject["setting"]?.asObject() ?: emptySetting,
+                cornerRadius = yamlObject.cornerRadius()
             )
         }
     }
@@ -236,6 +239,11 @@ enum class ImageType {
         private fun YamlObject.toFlip() = get("flip")?.asArray()?.map {
             FlipType.valueOf(it.asString().uppercase())
         }?.toSet() ?: emptySet()
+
+        private fun YamlObject.cornerRadius(): Double {
+            val value = getAsDouble("corner-radius", 0.0)
+            return if (value.isFinite() && value > 0.0) value else 0.0
+        }
     }
 
     abstract fun getComponent(listener: HudListener, frame: Long, component: ImageComponent, player: HudPlayer, trackerKey: Any? = null): PixelComponent

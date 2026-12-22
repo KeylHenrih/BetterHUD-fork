@@ -136,6 +136,12 @@ object ConfigManagerImpl : BetterHudManager, ConfigManager {
         private set
     var deleteShadersOnStart = false
         private set
+    var tabSolidBackground = true
+        private set
+    var tabRoundedCorners = true
+        private set
+    var tabCornerRadius = 4.0
+        private set
 
     override fun start() {
         preReload()
@@ -254,7 +260,8 @@ object ConfigManagerImpl : BetterHudManager, ConfigManager {
             val shaderKeys = listOf(
                 "animation-mode", "text-client-mode", "text-shadow-mode",
                 "text-shadow-fallback", "animation-lookahead-max", "animation-debug-slowmo",
-                "animation-debug-probe", "delete-shaders-on-start"
+                "animation-debug-probe", "delete-shaders-on-start",
+                "tab-solid-background", "tab-rounded-corners", "tab-corner-radius"
             )
             for (sKey in shaderKeys) {
                 if (yaml[sKey] != null) {
@@ -282,6 +289,13 @@ object ConfigManagerImpl : BetterHudManager, ConfigManager {
 
             animationDebugProbe = getShaderSetting("animation-debug-probe")?.asBoolean() ?: false
             deleteShadersOnStart = getShaderSetting("delete-shaders-on-start")?.asBoolean() ?: false
+            tabSolidBackground = getShaderSetting("tab-solid-background")?.asBoolean() ?: true
+            tabRoundedCorners = getShaderSetting("tab-rounded-corners")?.asBoolean() ?: true
+            val rawTabCornerRadius = getShaderSetting("tab-corner-radius")?.asDouble()
+            if (rawTabCornerRadius != null && (rawTabCornerRadius < 0.0 || rawTabCornerRadius > 16.0)) {
+                warn("tab-corner-radius value $rawTabCornerRadius is out of range [0, 16]; clamping to ${rawTabCornerRadius.coerceIn(0.0, 16.0)}")
+            }
+            tabCornerRadius = (rawTabCornerRadius ?: 4.0).coerceIn(0.0, 16.0)
             textClientMode = getShaderSetting("text-client-mode")?.asString()?.let { str ->
                 runCatching {
                     TextClientMode.valueOf(str.uppercase())

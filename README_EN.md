@@ -44,7 +44,13 @@
    - `/hud animation-mode <player|self> <client|server|auto>` allows players or admins to toggle animation modes for popups instantly without restarting the server.
    - *Architectural limitation:* per-player animation mode and Bedrock detection apply **to popups only**; persistent HUD elements (`ImageType.LISTENER` health/mana bars and `LOOP` animations) follow global `animation-mode` in `shader.yml`.
    - Bedrock Edition players (via GeyserMC / Floodgate) automatically receive server-side rendering for popups.
-6. **Diagnostic & Debug Suite:**
+6. **TAB Styling via Core Shader (Minecraft 26.3+):**
+   - The overridden `gui` core shader rounds the outer corners of the player-list panel with anti-aliasing and removes per-player row backgrounds, leaving one solid fill.
+   - Controlled by `tab-solid-background`, `tab-rounded-corners`, and `tab-corner-radius` in `shader.yml` (bottom corners are rounded when a TAB footer is present).
+7. **Rounded Corners for HUD Images (`corner-radius`):**
+   - Any image in `images/*.yml` accepts `corner-radius: <px>` (default `0`, disabled). Rounding is performed in the `text` shader with SDF anti-aliasing and scales with the image.
+   - Works for `single`, `listener`, and `sequence`, including popups and `children` images. In client mode a `listener` bar rounds all four corners of the visible filled portion at every progress value (`left`, `right`, `up`, `down`); `corner-radius` does not disable client popup animations.
+8. **Diagnostic & Debug Suite:**
    - Debug commands are restricted to administrators with `betterhud.admin` permission and require `debug: true` in `plugins/BetterHud/config.yml` (run `/hud reload` after changing).
    - `/hud debug-anim [player|all]`: Live element inspect tree showing real-time client/server registration, modulus divisors, and lookahead alpha values.
    - `/hud debug-popup <popup> [hold|stop]`: Freezes popups on screen for visual inspection and alignment (`hold` to freeze, `stop` to clear).

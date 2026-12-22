@@ -199,7 +199,7 @@ class PopupLayout(
                 target.property,
                 effectiveClientAnim,
                 moduloM = layoutM
-            ).apply { elementShaders.add(this) }
+            )
             val negativeSpace = parent.getOrCreateSpace(-1)
 
             val isClientSeq = target.source.isClientSequence
@@ -216,8 +216,10 @@ class PopupLayout(
                     val seqAnim = if (isClientSeq) SequenceAnimation(index, image.size) else null
                     val elementShader = imageShader.copy(
                         listenerAnimation = listenerAnimation,
-                        sequenceAnimation = seqAnim
+                        sequenceAnimation = seqAnim,
+                        cornerRadius = if (it.image.image.height > 0) cornerRadius / it.image.image.height else 0.0
                     )
+                    elementShaders.add(elementShader)
                     val component = image(target.identifier(elementShader, ascent, fileName)) {
                         val char = parent.newChar
                         createAscent(elementShader, ascent) { y ->

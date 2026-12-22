@@ -39,3 +39,15 @@ animation-lookahead-max: 5
 
 # Debug slow-motion multiplier (1.0 = normal speed).
 animation-debug-slowmo: 1.0
+
+# Player list (TAB) rendering (Minecraft 26.3+):
+# - tab-solid-background: removes per-row player backgrounds so the whole TAB
+#   panel uses one solid background fill.
+tab-solid-background: true
+
+# - tab-rounded-corners: rounds the outer corners of the TAB panel.
+#   Bottom corners are rounded only when the TAB footer is present.
+tab-rounded-corners: true
+
+# - tab-corner-radius: corner radius in GUI pixels (0..16; 0 disables rounding).
+tab-corner-radius: 4

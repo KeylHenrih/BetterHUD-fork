@@ -122,6 +122,7 @@ void main() {
 
     vertexDistance = fog_distance(pos, FogShape);
 
+    hudScreenPos = pos.xy;
     texCoord0 = UV0;
     gl_Position = ProjMat * ModelViewMat * vec4(pos, 1.0);
 }

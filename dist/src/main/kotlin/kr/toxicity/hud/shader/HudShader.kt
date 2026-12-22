@@ -18,7 +18,8 @@ data class HudShader(
     val isText: Boolean = false,
     val isProbe: Boolean = false,
     val moduloM: Int = 240,
-    val name: String = ""
+    val name: String = "",
+    val cornerRadius: Double = 0.0
 ) : Comparable<HudShader> {
     companion object {
         private val clientAnimationComparator: Comparator<ClientAnimation?> = Comparator.nullsFirst(Comparator.naturalOrder<ClientAnimation>())
@@ -42,6 +43,7 @@ data class HudShader(
         .thenComparing { s: HudShader -> s.isText }
         .thenComparing { s: HudShader -> s.isProbe }
         .thenComparingInt { s: HudShader -> s.moduloM }
+        .thenComparingDouble { s: HudShader -> s.cornerRadius }
         .thenComparing { s: HudShader -> s.name }
     }
 
@@ -59,7 +61,8 @@ data class HudShader(
         clientAnimation,
         null,
         null,
-        moduloM = moduloM
+        moduloM = moduloM,
+        cornerRadius = cornerRadius
     )
 
     fun toFancyHead() = HudShader(
@@ -72,6 +75,7 @@ data class HudShader(
         clientAnimation,
         listenerAnimation,
         sequenceAnimation,
-        moduloM = moduloM
+        moduloM = moduloM,
+        cornerRadius = cornerRadius
     )
 }

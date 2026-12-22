@@ -23,7 +23,8 @@ class ImageElement(
     val image: List<NamedLoadedImage>,
     val type: ImageType,
     val setting: YamlObject,
-    val listenerAnimation: ListenerAnimation? = null
+    val listenerAnimation: ListenerAnimation? = null,
+    val cornerRadius: Double = 0.0
 ) : HudElement, ConditionSource by ConditionSource.Impl(setting), PlaceholderSource by PlaceholderSource.Impl(setting) {
     val listener = setting["listener"]?.asObject()?.let {
         ListenerManagerImpl.getListener(it)

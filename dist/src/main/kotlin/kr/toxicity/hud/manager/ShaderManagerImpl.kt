@@ -48,9 +48,13 @@ object ShaderManagerImpl : BetterHudManager, ShaderManager {
                         "#endif",
                         "layout(location = 5) out vec2 hudFill;",
                         "layout(location = 6) out vec2 hudQuadUV;",
+                        "layout(location = 7) out float hudCornerRadius;",
+                        "layout(location = 8) out vec2 hudScreenPos;",
                         "#else",
                         "out vec2 hudFill;",
                         "out vec2 hudQuadUV;",
+                        "out float hudCornerRadius;",
+                        "out vec2 hudScreenPos;",
                         "#endif",
                         "float jmod(float x, float y) { float m = x - y * floor(x / y); return m >= y ? m - y : (m < 0.0 ? m + y : m); }",
                         "float getElapsedTicks(float tStart, float gameTimeTicks) {",
@@ -84,9 +88,13 @@ object ShaderManagerImpl : BetterHudManager, ShaderManager {
                     "#if defined(VULKAN) || defined(HUD_USE_LOCATION)",
                     "layout(location = 5) in vec2 hudFill;",
                     "layout(location = 6) in vec2 hudQuadUV;",
+                    "layout(location = 7) in float hudCornerRadius;",
+                    "layout(location = 8) in vec2 hudScreenPos;",
                     "#else",
                     "in vec2 hudFill;",
                     "in vec2 hudQuadUV;",
+                    "in float hudCornerRadius;",
+                    "in vec2 hudScreenPos;",
                     "#endif",
                     "bool shouldDiscard(vec2 uv, float fill, int splitType) {",
                     "    if (fill <= 0.0) return true;",
@@ -109,6 +117,8 @@ object ShaderManagerImpl : BetterHudManager, ShaderManager {
             when (type) {
                 ShaderType.TEXT_VERTEX -> listOf(
                     "hudFill = vec2(-1.0, -1.0);",
+                    "hudCornerRadius = 0.0;",
+                    "hudScreenPos = vec2(0.0);",
                     "int hudCorner = int(gl_VertexID) & 3;",
                     "hudQuadUV = vec2(float((hudCorner == 2 || hudCorner == 3) ? 1.0 : 0.0), float((hudCorner == 1 || hudCorner == 2) ? 1.0 : 0.0));"
                 )
@@ -122,6 +132,43 @@ object ShaderManagerImpl : BetterHudManager, ShaderManager {
                     "if (hudFill.x >= 0.0) {",
                     "    if (shouldDiscard(hudQuadUV, hudFill.x, int(hudFill.y + 0.5))) {",
                     "        discard;",
+                    "    }",
+                    "}",
+                    "if (hudCornerRadius > 0.0) {",
+                    "    vec2 hsx = dFdx(hudScreenPos);",
+                    "    vec2 hsy = dFdy(hudScreenPos);",
+                    "    vec2 hux = dFdx(hudQuadUV);",
+                    "    vec2 huy = dFdy(hudQuadUV);",
+                    "    mat2 huvJ = mat2(hux, huy);",
+                    "    if (abs(determinant(huvJ)) >= 1e-12) {",
+                    "        mat2 hJ = mat2(hsx, hsy) * inverse(huvJ);",
+                    "        vec2 hc00 = hudScreenPos - hJ * hudQuadUV;",
+                    "        vec2 hc10 = hc00 + hJ[0];",
+                    "        vec2 hc01 = hc00 + hJ[1];",
+                    "        vec2 hc11 = hc10 + hJ[1];",
+                    "        vec2 hpmin = min(min(hc00, hc10), min(hc01, hc11));",
+                    "        vec2 hpmax = max(max(hc00, hc10), max(hc01, hc11));",
+                    "        vec2 hrmin = hpmin;",
+                    "        vec2 hrmax = hpmax;",
+                    "        if (hudFill.x >= 0.0) {",
+                    "            float hfill = clamp(hudFill.x, 0.0, 1.0);",
+                    "            int hsplit = int(hudFill.y + 0.5);",
+                    "            if (hsplit == 0) hrmax.x = mix(hpmin.x, hpmax.x, hfill);",
+                    "            else if (hsplit == 1) hrmin.x = mix(hpmax.x, hpmin.x, hfill);",
+                    "            else if (hsplit == 2) hrmin.y = mix(hpmax.y, hpmin.y, hfill);",
+                    "            else if (hsplit == 3) hrmax.y = mix(hpmin.y, hpmax.y, hfill);",
+                    "        }",
+                    "        float hw = hrmax.x - hrmin.x;",
+                    "        float hh = hrmax.y - hrmin.y;",
+                    "        float hfullH = hpmax.y - hpmin.y;",
+                    "        float hr = clamp(hudCornerRadius * hfullH, 0.0, 0.5 * min(hw, hh));",
+                    "        if (hr > 0.0) {",
+                    "            vec2 hhalf = 0.5 * (hrmax - hrmin);",
+                    "            vec2 hq = abs(hudScreenPos - 0.5 * (hrmin + hrmax)) - (hhalf - vec2(hr));",
+                    "            float hd = length(max(hq, 0.0)) + min(max(hq.x, hq.y), 0.0) - hr;",
+                    "            float hpx = max(fwidth(hudScreenPos.x), fwidth(hudScreenPos.y));",
+                    "            color.a *= clamp(0.5 - hd / hpx, 0.0, 1.0);",
+                    "        }",
                     "    }",
                     "}"
                 )
@@ -487,6 +534,7 @@ object ShaderManagerImpl : BetterHudManager, ShaderManager {
             if (shader.gui.x != 0.0) arr.add("    xGui = ui.x * ${shader.gui.x.toFloat()} / 100.0;")
             if (shader.gui.y != 0.0) arr.add("    yGui = ui.y * ${shader.gui.y.toFloat()} / 100.0;")
             if (shader.layer != 0) arr.add("    layer = ${shader.layer};")
+            if (shader.cornerRadius > 0.0) arr.add("    hudCornerRadius = ${shader.cornerRadius.toFloat()};")
             arr.add("    break;")
             arr.add("}")
             entry.value.forEach {
@@ -509,9 +557,55 @@ object ShaderManagerImpl : BetterHudManager, ShaderManager {
                     byte
                 }
             }
+            if (overlay == PackOverlay.V26_3) {
+                buildTabGuiShaders()?.forEach { (key, byte) ->
+                    val path = resource.core + key
+                    PackGenerator.addTask(listOf(overlay.overlayName) + path) {
+                        byte
+                    }
+                }
+            }
         }
         compiledLayout = arrayListOf()
         hudShaders.clear()
+    }
+
+    private fun readGuiShaderTemplate(overlay: PackOverlay, extension: String): List<String> {
+        val shaderLocation = File(DATA_FOLDER, "shaders/" + overlay.overlayName)
+        if (!shaderLocation.exists() && !shaderLocation.mkdirs()) {
+            BOOTSTRAP.logger().warn("Unable to create folder BetterHud/shaders.")
+        }
+        val fileName = "gui.$extension"
+        val dataFile = File(shaderLocation, fileName)
+        if (!dataFile.exists()) {
+            val resourceStream = BOOTSTRAP.resource("shaders/${overlay.overlayName}/$fileName")
+                ?: error("Unknown resource: shaders/${overlay.overlayName}/$fileName")
+            resourceStream.buffered().use { stream ->
+                dataFile.outputStream().buffered().use { output ->
+                    stream.copyTo(output)
+                }
+            }
+        }
+        return dataFile.readLines(Charsets.UTF_8)
+    }
+
+    private fun buildTabGuiShaders(): List<Pair<String, ByteArray>>? {
+        val solidBackground = ConfigManagerImpl.tabSolidBackground
+        val roundedCorners = ConfigManagerImpl.tabRoundedCorners && ConfigManagerImpl.tabCornerRadius > 0.0
+        if (!solidBackground && !roundedCorners) return null
+        val overlay = PackOverlay.V26_3
+        val radius = String.format(Locale.ROOT, "%.3f", if (roundedCorners) ConfigManagerImpl.tabCornerRadius else 0.0)
+        val defines = listOf(
+            "#define TAB_REMOVE_ROW_BACKGROUND ${if (solidBackground) 1 else 0}",
+            "#define TAB_ROUNDED_CORNERS ${if (roundedCorners) 1 else 0}",
+            "#define TAB_CORNER_RADIUS $radius"
+        )
+        return listOf("vsh", "fsh").map { extension ->
+            val lines = readGuiShaderTemplate(overlay, extension).flatMap { line ->
+                if (line.trim() == "#TabSettings") defines else listOf(line)
+            }
+            "gui.$extension" to lines.joinToString("\n").toByteArray(Charsets.UTF_8)
+        }
     }
 
     private fun loadShaders(overlay: PackOverlay): List<Pair<String, ByteArray>> {

@@ -48,7 +48,8 @@ class HudImageParser(
                 val seqAnim = if (isClientSeq) SequenceAnimation(index, image.size) else null
                 val elementShader = shader.copy(
                     listenerAnimation = listenerAnimation,
-                    sequenceAnimation = seqAnim
+                    sequenceAnimation = seqAnim,
+                    cornerRadius = if (pair.image.image.height > 0) cornerRadius / pair.image.image.height else 0.0
                 )
                 val fileName = "$NAME_SPACE_ENCODED:${pair.name}"
                 val height = (pair.image.image.height.toDouble() * imageLayout.scale * scale).roundToInt()

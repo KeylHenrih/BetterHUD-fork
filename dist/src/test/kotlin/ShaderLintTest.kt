@@ -267,4 +267,34 @@ class ShaderLintTest {
             lintShader(fshCode, PackOverlay.V26_3, "frag", defs)
         }
     }
+
+    @Test
+    fun testShaderLintV26_3TabGui() {
+        fun readTemplate(name: String): String {
+            val file = File("../common-resources/shaders/betterhud_26_3/$name").let {
+                if (it.exists()) it else File("common-resources/shaders/betterhud_26_3/$name")
+            }
+            assertTrue(file.exists(), "Tab GUI shader template not found: ${file.absolutePath}")
+            return file.readText()
+        }
+
+        val vsh = readTemplate("gui.vsh")
+        val fsh = readTemplate("gui.fsh")
+        val combos = listOf(
+            Triple(0, 0, 0.0),
+            Triple(1, 0, 0.0),
+            Triple(0, 1, 4.0),
+            Triple(1, 1, 4.0),
+            Triple(1, 1, 16.0)
+        )
+        for ((solid, rounded, radius) in combos) {
+            val defines = listOf(
+                "#define TAB_REMOVE_ROW_BACKGROUND $solid",
+                "#define TAB_ROUNDED_CORNERS $rounded",
+                "#define TAB_CORNER_RADIUS ${String.format(java.util.Locale.ROOT, "%.3f", radius)}"
+            ).joinToString("\n")
+            lintShader(vsh.replace("#TabSettings", defines), PackOverlay.V26_3, "vert")
+            lintShader(fsh.replace("#TabSettings", defines), PackOverlay.V26_3, "frag")
+        }
+    }
 }

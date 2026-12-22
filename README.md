@@ -21,7 +21,7 @@
 
 - Форк полностью заменяет оригинальный плагин. Не запускайте оба JAR-файла одновременно.
 - При `animation-mode: server` и для игроков Bedrock Edition поведение совпадает с оригинальным BetterHud.
-- В реальном клиенте проверено только на Minecraft 26.1.2 (подробности в разделе «Статус тестирования»).
+- Базовые анимации проверены в реальном клиенте на Minecraft 26.1.2; новые возможности форка (TAB-шейдер, `corner-radius`) — на Minecraft 26.3 (подробности в разделе «Статус тестирования»).
 
 ## Что добавлено
 
@@ -30,6 +30,15 @@
 - **Цветная тень.** `text-shadow-mode: dual` выводит две копии текста (тень и сам текст) и сохраняет оба цвета независимо от Z-буфера.
 - **Раздельные диспетчерские ID.** Клиентские и серверные лейауты используют отдельные пулы ID (1024, занято меньше 6%) и отдельные шрифты `_client.json`, поэтому режим можно выбрать для каждого игрока.
 - **Переключение на лету.** `/hud animation-mode <player|self> <client|server|auto>` меняет режим попапов без перезагрузки. Режим игрока и определение Bedrock (GeyserMC / Floodgate) действуют только на попапы. Постоянные элементы HUD (`ImageType.LISTENER`, `LOOP`) собираются в один лейаут по `animation-mode` из `shader.yml`.
+- **Оформление окна TAB (Minecraft 26.3+).** Переопределённый core-шейдер `gui` скругляет внешние углы панели списка игроков и убирает фоновые полосы под никами, оставляя одну сплошную заливку. Управляется опциями `tab-solid-background`, `tab-rounded-corners` и `tab-corner-radius` в `shader.yml`.
+- **Скругление углов HUD-картинок.** Для любого изображения из `images/*.yml` можно задать `corner-radius: <px>` (по умолчанию `0` — выключено). Скругление выполняется шейдером `text` с антиалиасингом (SDF) и масштабируется вместе с картинкой; пример:
+  ```yaml
+  hudui_frame:
+    type: single
+    corner-radius: 4
+    file: "huds/hudui/frame.png"
+  ```
+  Работает для `single`, `listener` и `sequence`, в том числе в попапах и для `children`-изображений. В клиентском режиме `listener` скругляются все четыре угла видимой заполненной части на каждом значении прогресса (`split-type: left`, `right`, `up`, `down`); при серверной нарезке скругление применяется к полосе до разбиения на кадры. `corner-radius` не отключает клиентские анимации попапов.
 - **Отладка.** При `debug: true` в `plugins/BetterHud/config.yml` (затем `/hud reload`) администраторам с правом `betterhud.admin` доступны `/hud debug-anim`, `/hud debug-popup`, `/hud debug-color`, `/hud debug-italic`. Описание команд ниже. Для зонда матриц `debug_probe_popup` нужен ещё `animation-debug-probe: true`.
 
 ---
@@ -61,7 +70,7 @@
 
 > [!NOTE]
 > **Фактический статус проверок:**
-> - **Проверено в игре:** Протестировано и подтверждено в реальном клиенте **только на версии Minecraft 26.1.2** (сервер Purpur 26.1.2, ванильный клиент и сборка Fabulously Optimized, проверено при **GUI scale 2 и 3**).
+> - **Проверено в игре:** Базовые анимации проверены на **Minecraft 26.1.2** (сервер Purpur 26.1.2, ванильный клиент и сборка Fabulously Optimized, **GUI scale 2 и 3**). Возможности fork.8+ (оформление TAB, `corner-radius` HUD-картинок и listener-полос, попапы) проверены на **Minecraft 26.3** (Paper 26.3, Fabulously Optimized).
 > - **Fabulously Optimized (Sodium, Iris):** Сборка Fabulously Optimized (Sodium, Iris) с обычными ресурспаками работает корректно. Поведение со сторонними шейдерпаками Iris/OptiFine, переопределяющими пайплайн рендеринга текста, не проверялось; при возникновении артефактов переключите игрока в серверный режим командой `/hud animation-mode self server`.
 > - **Bedrock Edition (Geyser / Floodgate):** Логика автоматического выбора серверного варианта для игроков Bedrock реализована, но с реальным Bedrock-клиентом не тестировалась.
 > - **Остальные оверлеи Minecraft:** Оверлеи `betterhud_1_21_4`, `betterhud_1_21_6`, `betterhud_26_2`, `betterhud_26_3` проверены синтаксически через автоматические компиляционные тесты (`ShaderLintTest` / `glslangValidator`); в реальном клиенте этих версий они не запускались.
@@ -107,6 +116,14 @@ animation-debug-slowmo: 1.0
 
 # Включение отладочного зонда и тестовой матрицы цветов (только для разработки).
 animation-debug-probe: false
+
+# Оформление окна TAB (Minecraft 26.3+):
+# - tab-solid-background: убирает фон строк игроков (сплошная заливка панели).
+# - tab-rounded-corners: скругляет внешние углы панели (нижние — при наличии footer).
+# - tab-corner-radius: радиус скругления в GUI-пикселях (0..16, 0 отключает).
+tab-solid-background: true
+tab-rounded-corners: true
+tab-corner-radius: 4
 ```
 
 > [!TIP]
@@ -174,7 +191,7 @@ cd BetterHUD-fork
 # Сборка готового плагина для Bukkit / Paper / Purpur
 ./gradlew :bootstrap:bukkit:shadowJar --no-daemon
 
-# Собранный файл: build/libs/BetterHud-bukkit-2.2.0-fork.7.jar
+# Собранный файл: build/libs/BetterHud-bukkit-2.2.0-fork.13.jar
 ```
 
 ---

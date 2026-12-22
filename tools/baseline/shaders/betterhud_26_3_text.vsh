@@ -58,9 +58,13 @@ bool range(vec3 t, vec3 m1, vec3 m2) {
 #endif
 layout(location = 5) out vec2 hudFill;
 layout(location = 6) out vec2 hudQuadUV;
+layout(location = 7) out float hudCornerRadius;
+layout(location = 8) out vec2 hudScreenPos;
 #else
 out vec2 hudFill;
 out vec2 hudQuadUV;
+out float hudCornerRadius;
+out vec2 hudScreenPos;
 #endif
 float jmod(float x, float y) { float m = x - y * floor(x / y); return m >= y ? m - y : (m < 0.0 ? m + y : m); }
 float getElapsedTicks(float tStart, float gameTimeTicks) {
@@ -96,6 +100,8 @@ void main() {
     applyColor = 0;
     vertexColor = Color;
     hudFill = vec2(-1.0, -1.0);
+hudCornerRadius = 0.0;
+hudScreenPos = vec2(0.0);
 int hudCorner = int(gl_VertexID) & 3;
 hudQuadUV = vec2(float((hudCorner == 2 || hudCorner == 3) ? 1.0 : 0.0), float((hudCorner == 1 || hudCorner == 2) ? 1.0 : 0.0));
     if (pos.y >= ui.y && ProjMat[3].x == -1) {
@@ -185,6 +191,7 @@ default: {
 
     
 
+    hudScreenPos = pos.xy;
     texCoord0 = UV0;
     gl_Position = ProjMat * ModelViewMat * vec4(pos, 1.0);
 }
